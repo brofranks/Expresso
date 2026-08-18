@@ -63,7 +63,7 @@ public class BddEnvcWrapper extends BddWrapper {
     if (!ispVars.containsKey(isp)) {
       IspVarWrapper wrapper = new IspVarWrapper(isp);
       if (Configuration.ISP_VAR) {
-        wrapper.cpVar = addVar(isp);
+        wrapper.cpVar = addVar(isp, null);
       } else {
         wrapper.cpVar = 1;
       }
@@ -75,8 +75,12 @@ public class BddEnvcWrapper extends BddWrapper {
     return ispVars.get(isp).cpVar;
   }
 
-  private int addVar(ISP isp) {
-    int var = bdd.createVar();
+  private int addVar(ISP isp, Integer prefixLength) {
+    int var =
+        manager.createVariable(
+            prefixLength == null
+                ? BddVariableDescriptor.ispControlPlane(isp)
+                : BddVariableDescriptor.ispDataPlane(isp, prefixLength));
     int no = bdd.getVar(var);
     varNo.put(no, isp);
     return var;
@@ -141,7 +145,7 @@ public class BddEnvcWrapper extends BddWrapper {
       int i = 0;
       for (IspVarWrapper wrapper : ispVars.values()) {
         from[i] = wrapper.cpVar;
-        to[i] = wrapper.dpVars.computeIfAbsent(length, k -> addVar(wrapper.isp));
+        to[i] = wrapper.dpVars.computeIfAbsent(length, k -> addVar(wrapper.isp, k));
         i++;
       }
       perms[length] = bdd.createPermutation(from, to);
@@ -167,7 +171,7 @@ public class BddEnvcWrapper extends BddWrapper {
           int i = 0;
           for (IspVarWrapper wrapper : varset) {
             from[i] = wrapper.cpVar;
-            to[i] = wrapper.dpVars.computeIfAbsent(length, k -> addVar(wrapper.isp));
+            to[i] = wrapper.dpVars.computeIfAbsent(length, k -> addVar(wrapper.isp, k));
             i++;
           }
           Permutation perm = bdd.createPermutation(from, to);
@@ -196,7 +200,7 @@ public class BddEnvcWrapper extends BddWrapper {
           int j = 0;
           for (IspVarWrapper wrapper : varset.subList(i, i + s)) {
             from[j] = wrapper.cpVar;
-            to[j] = wrapper.dpVars.computeIfAbsent(length, k -> addVar(wrapper.isp));
+            to[j] = wrapper.dpVars.computeIfAbsent(length, k -> addVar(wrapper.isp, k));
             j++;
           }
           Permutation perm = bdd.createPermutation(from, to);

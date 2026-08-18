@@ -1,0 +1,2 @@
+networks/internet2/out/**/semantic-bdd/nodes.jsonl filter=lfs diff=lfs merge=lfs -text
+networks/internet2/out/**/semantic-bdd/routes.json filter=lfs diff=lfs merge=lfs -text

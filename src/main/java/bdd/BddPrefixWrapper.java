@@ -42,8 +42,8 @@ public class BddPrefixWrapper extends BddWrapper {
     prefixIp = new int[prefixIpBits];
     prefixLength = new int[prefixLengthBits];
 
-    DeclareVars(prefixIp, prefixIpBits);
-    DeclareVars(prefixLength, prefixLengthBits);
+    DeclareVars(prefixIp, prefixIpBits, BddVariableDescriptor::prefixIp);
+    DeclareVars(prefixLength, prefixLengthBits, BddVariableDescriptor::prefixLength);
 
     prefixLengthCube = BddUtil.andInBatch(bdd, prefixLength);
 

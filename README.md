@@ -57,6 +57,24 @@ java -Xmx32g \
   application.experiments.ExpressoRunner comm asp tp <name>
 ```
 
+Add `bdd-dump` before the network name to write a full semantic dump of every final BGP
+route's prefix/environment BDD. This dump-only mode skips the legacy routing-check and text-output
+steps that concretize symbolic prefixes:
+
+```bash
+java -Xmx32g \
+  -cp "target/expresso.jar:lib/batfish/batfish-thin.jar:lib/jdd-111.jar" \
+  application.experiments.ExpressoRunner bdd-dump <name>
+```
+
+The dump is written under the run's `semantic-bdd` output directory. `routes.json` contains
+the complete scalar BGP route data and each route's `prefixEnvironmentBdd` root.
+`nodes.jsonl` contains every node reachable from those roots as `(id, var, low, high)`, with
+explicit false and true terminals. `manifest.json` records all roots and maps every JDD
+variable number to its prefix bit, prefix-length bit, or ISP control/data-plane meaning. Bit
+zero is the least-significant bit. Together these files preserve the BDD functions without
+enumerating minterms; raw node IDs are meaningful only within the same dump.
+
 Note that when running Expresso, we highly recommend you to permit a high memory usage for JVM by appointing -Xmx.
 
 ### Batfish jar

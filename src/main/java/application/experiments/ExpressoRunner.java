@@ -7,7 +7,9 @@ import main.Configuration;
 import main.Controller;
 import main.storage.Storage;
 import util.MemorizeUtil;
+import util.SemanticBddExporter;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
@@ -19,7 +21,7 @@ import java.util.List;
  * networks you want to check.
  */
 public class ExpressoRunner {
-  public static void main(String[] args) {
+  public static void main(String[] args) throws IOException {
     List<String> argList = Arrays.asList(args);
     int skip = 0;
 
@@ -44,6 +46,11 @@ public class ExpressoRunner {
       Configuration.ENABLE_TRAFFIC_POLICY = false;
     }
 
+    boolean dumpBdd = argList.contains("bdd-dump");
+    if (dumpBdd) {
+      skip++;
+    }
+
     for (String network : Arrays.asList(args).subList(skip, args.length)) {
       Path net = Paths.get("networks").resolve(network);
       Controller.pushStorage(new Storage(net, null));
@@ -53,10 +60,14 @@ public class ExpressoRunner {
       Controller.pushCPExecutor(new CPExecutor());
       Controller.cpExecutor.init();
       Controller.cpExecutor.execute();
-      RoutingChecker.check(true, false);
-      RoutingChecker.print();
-      MemorizeUtil.printBgpRib();
-      MemorizeUtil.printBgpTopology();
+      if (dumpBdd) {
+        SemanticBddExporter.dump(true);
+      } else {
+        RoutingChecker.check(true, false);
+        RoutingChecker.print();
+        MemorizeUtil.printBgpRib();
+        MemorizeUtil.printBgpTopology();
+      }
       long end = System.nanoTime();
       System.out.printf("%s\t%s\t", network, ((end - start) / 1e9));
     }

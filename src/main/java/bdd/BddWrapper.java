@@ -2,6 +2,8 @@ package bdd;
 
 import jdd.bdd.BDD;
 
+import java.util.function.IntFunction;
+
 public abstract class BddWrapper {
     BDD bdd;
     BddManager manager;
@@ -17,9 +19,10 @@ public abstract class BddWrapper {
      * @param vars the int array to put bdd variables in
      * @param bits number of variables
      */
-    void DeclareVars(int[] vars, int bits) {
+    void DeclareVars(
+            int[] vars, int bits, IntFunction<BddVariableDescriptor> descriptor) {
         for (int i = bits - 1; i >= 0; i--) {
-            vars[i] = bdd.createVar();
+            vars[i] = manager.createVariable(descriptor.apply(i));
         }
     }
 }

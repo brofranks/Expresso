@@ -11,6 +11,12 @@ networks/.temp
 # Per-run analysis output (the checkers write here)
 networks/*/out
 
+# Keep Internet2 semantic BDD dumps, but no other generated Internet2 output.
+!networks/internet2/out/
+networks/internet2/out/**
+!networks/internet2/out/**/
+!networks/internet2/out/**/semantic-bdd/**
+
 # Debug images written by some tests (e.g. BDD/TC visualizations)
 *.png
 
@@ -18,4 +24,3 @@ networks/*/out
 # generated on demand by the batfish parser (java util.BatfishUtil example-live).
 networks/example-live/configs
 networks/example-live/topology.txt
-

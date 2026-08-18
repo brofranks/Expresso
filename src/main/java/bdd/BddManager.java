@@ -9,8 +9,11 @@ import main.ExpressoLogger;
 import util.BddUtil;
 import util.TimeUtil;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class BddManager {
     int ntSize;
@@ -19,6 +22,9 @@ public class BddManager {
     BDD bdd;
     BddPrefixWrapper bddPrefixWrapper;
     BddEnvcWrapper bddEnvcWrapper;
+
+    private final Map<Integer, BddVariableDescriptor> variableDescriptors =
+        new LinkedHashMap<>();
 
     public final static int BDDFalse = 0;
     public final static int BDDTrue = 1;
@@ -58,6 +64,24 @@ public class BddManager {
 
     public BddEnvcWrapper getBddEnvcWrapper() {
         return bddEnvcWrapper;
+    }
+
+    int createVariable(BddVariableDescriptor descriptor) {
+        int variable = bdd.createVar();
+        variableDescriptors.put(bdd.getVar(variable), descriptor);
+        return variable;
+    }
+
+    public BddVariableDescriptor getVariableDescriptor(int variable) {
+        BddVariableDescriptor descriptor = variableDescriptors.get(variable);
+        if (descriptor == null) {
+            throw new IllegalArgumentException("unknown BDD variable " + variable);
+        }
+        return descriptor;
+    }
+
+    public Map<Integer, BddVariableDescriptor> getVariableDescriptors() {
+        return Collections.unmodifiableMap(variableDescriptors);
     }
 
     /* wrapper functions of jdd operations. */
